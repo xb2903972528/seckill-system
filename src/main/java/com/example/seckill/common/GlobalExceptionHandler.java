@@ -8,6 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * 全局异常处理器
@@ -60,6 +61,17 @@ public class GlobalExceptionHandler {
     public Result<Void> handleMissingParameter(MissingServletRequestParameterException e) {
         log.warn("缺少请求参数 | {}", e.getParameterName());
         return Result.fail(ResultCode.PARAM_ERROR, "缺少必填参数：" + e.getParameterName());
+    }
+
+    /**
+     * 访问不存在的路径 / 静态资源
+     * Spring 6.1 之后，未匹配任何 Handler 的请求抛的是 NoResourceFoundException，
+     * 不单独处理的话会被下面的 Exception 兜底捕获成 500。
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public Result<Void> handleNoResourceFound(NoResourceFoundException e, HttpServletRequest request) {
+        log.warn("资源不存在 | {} {}", request.getMethod(), request.getRequestURI());
+        return Result.fail(ResultCode.NOT_FOUND);
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.example.seckill.common;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -67,7 +68,8 @@ public class Result<T> implements Serializable {
         return new Result<>(code, msg, null);
     }
 
-    /** 判断是否成功，方便调用方使用 */
+    /** 判断是否成功，方便调用方使用（@JsonIgnore：不序列化进响应体） */
+    @JsonIgnore
     public boolean isSuccess() {
         return this.code == ResultCode.SUCCESS.getCode();
     }
