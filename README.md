@@ -240,11 +240,13 @@ mvn spring-boot:run
 ## 📅 开发进度
 
 - [x] 项目立项，完成 README
-- [ ] 环境搭建（JDK / Maven / MySQL / Redis / RabbitMQ）
-- [ ] 数据库建表
-- [ ] 统一返回结构 + 全局异常处理
+- [x] 环境搭建（JDK 25 / Maven 3.9.16 / MySQL 8.0.28 / Git）
+- [x] 数据库建表（5 张表）
+- [x] 统一返回结构 + 全局异常处理
+- [x] 商品列表（MyBatis-Plus）
+- [ ] Redis / RabbitMQ 环境
 - [ ] 用户登录 + JWT 鉴权
-- [ ] 商品列表 + 秒杀活动列表
+- [ ] 秒杀活动列表
 - [ ] **Redis 库存预热 + Lua 原子扣减**
 - [ ] **RabbitMQ 异步下单 + 消费幂等**
 - [ ] **令牌桶限流 + 用户防刷**
