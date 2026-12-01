@@ -243,7 +243,7 @@ mvn spring-boot:run
 - [x] 环境搭建（JDK 25 / Maven 3.9.16 / MySQL 8.0.28 / Git）
 - [x] 数据库建表（5 张表）
 - [x] 统一返回结构 + 全局异常处理
-- [x] 商品列表（MyBatis-Plus）
+- [x] 商品列表 / 分页 / 多条件查询（MyBatis-Plus）
 - [ ] Redis / RabbitMQ 环境
 - [ ] 用户登录 + JWT 鉴权
 - [ ] 秒杀活动列表
