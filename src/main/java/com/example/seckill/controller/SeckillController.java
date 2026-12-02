@@ -2,6 +2,7 @@ package com.example.seckill.controller;
 
 import com.example.seckill.common.Result;
 import com.example.seckill.common.UserContext;
+import com.example.seckill.entity.SeckillOrder;
 import com.example.seckill.service.SeckillService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -38,14 +39,24 @@ public class SeckillController {
     }
 
     /**
-     * 执行秒杀（需要登录）
+     * 执行秒杀（需要登录）—— 异步下单，立即返回
      * POST http://localhost:8080/api/seckill/1
-     * <p>
-     * userId 不再从请求参数拿，而是从 JWT 里解析 ——
-     * 否则任何人传别人的 userId 就能替别人下单。
      */
     @PostMapping("/{seckillId}")
     public Result<String> seckill(@PathVariable Long seckillId) {
         return Result.success(seckillService.seckill(seckillId, UserContext.get()));
+    }
+
+    /**
+     * 查询秒杀结果（需要登录）—— 前端轮询这个接口
+     * GET http://localhost:8080/api/seckill/result/1
+     */
+    @GetMapping("/result/{seckillId}")
+    public Result<SeckillOrder> result(@PathVariable Long seckillId) {
+        SeckillOrder order = seckillService.result(seckillId, UserContext.get());
+        if (order == null) {
+            return Result.success("排队中，请稍后查询", null);
+        }
+        return Result.success("抢购成功", order);
     }
 }

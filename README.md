@@ -76,9 +76,11 @@
 - 前端轮询订单查询接口获取最终结果
 - 消费端做**幂等**（订单号唯一索引 + 状态机），防止消息重复消费导致重复下单
 
-**效果**：接口 RT 从秒级降到毫秒级；数据库写入速率可控，不再被打挂。
+**效果**：秒杀接口实测 **50 ms 返回**（同步写库时需等待数据库），订单由消费者按 `prefetch=1` 匀速落库。20 并发抢 10 件库存：入队 10 单、库存不足 10 单，最终订单表 10 条对应 10 个不同用户，**无超卖、无重复**。
 
-### 3. 令牌桶限流 + 用户维度防刷
+### 3. 令牌桶限流 + 用户维度防刷（规划中，当前未实现）
+
+> ⚠️ 本模块为后续规划，**当前代码尚未实现**，仅作方案记录。
 
 **问题**：脚本刷单、同一用户高频请求，正常用户抢不到。
 
@@ -154,7 +156,8 @@
 | GET | `/api/product/search` | 商品多条件查询 |
 | POST | `/api/seckill/preload/{id}` | **库存预热**（需 token） |
 | GET | `/api/seckill/stock/{id}` | 查询剩余库存（需 token） |
-| POST | `/api/seckill/{id}` | **执行秒杀**（需 token，userId 从 JWT 解析） |
+| POST | `/api/seckill/{id}` | **执行秒杀**（需 token，异步下单，立即返回） |
+| GET | `/api/seckill/result/{id}` | 查询秒杀结果（需 token，前端轮询） |
 
 **鉴权方式**：请求头 `Authorization: Bearer <token>`。未带 token 或 token 非法统一返回 `{"code":401,...}`。
 
@@ -227,7 +230,15 @@ mvn spring-boot:run
 | 健康检查 | http://localhost:8080/hello | 返回 `{"code":200,"msg":"ok",...}` |
 | Lombok 验证 | http://localhost:8080/lombok | 返回带 `id`、`username` 的 JSON |
 
-> 接入 MySQL / Redis / RabbitMQ 后，再补充 `docker-compose up -d` 与 `sql/init.sql` 的初始化步骤。
+### 方式三：Docker Compose（一键起 MySQL + Redis + RabbitMQ + 应用）
+
+```bash
+mvn clean package -DskipTests
+docker-compose up -d
+```
+
+> 需要本机已安装 Docker Desktop。
+> 当前开发机为 Windows 11 家庭版且未启用 WSL2，**本机尚未验证**，该方式用于云服务器部署。
 
 ---
 
@@ -249,12 +260,12 @@ mvn spring-boot:run
 - [x] 数据库建表（5 张表）
 - [x] 统一返回结构 + 全局异常处理
 - [x] 商品列表 / 分页 / 多条件查询（MyBatis-Plus）
-- [ ] Redis / RabbitMQ 环境
+- [x] Redis / RabbitMQ 环境
 - [x] 用户登录 + JWT 鉴权
 - [ ] 秒杀活动列表
 - [x] **Redis 库存预热 + Lua 原子扣减**
-- [ ] **RabbitMQ 异步下单 + 消费幂等**
-- [ ] **令牌桶限流 + 用户防刷**
+- [x] **RabbitMQ 异步下单 + 消费幂等**
+- [ ] 令牌桶限流 + 用户防刷（规划中）
 - [ ] 订单查询
 - [ ] 后台管理
 - [ ] Docker 部署到云服务器

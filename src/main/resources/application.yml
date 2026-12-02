@@ -24,6 +24,18 @@ spring:
           max-active: 16
           max-idle: 8
           min-idle: 2
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    virtual-host: /
+    listener:
+      simple:
+        # 每个消费者一次拉取一条，处理完再取下一条，避免堆积在内存里
+        prefetch: 1
+        concurrency: 2
+        max-concurrency: 4
   jackson:
     time-zone: Asia/Shanghai
 
