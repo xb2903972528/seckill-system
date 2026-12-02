@@ -1,0 +1,64 @@
+### ============================================================
+### 秒杀系统接口测试 / 面试演示脚本
+### 用法：在 IntelliJ IDEA 里打开本文件，点每个请求左边的绿色▶箭头
+### 顺序：从上往下依次点，第 5 步登录会自动把 token 存进变量
+### ============================================================
+
+### 1. 商品列表（无需登录）
+GET http://localhost:8080/api/product/list
+
+### 2. 商品分页（无需登录）
+GET http://localhost:8080/api/product/page?pageNum=1&pageSize=2
+
+### 3. 条件查询：名字含 iPhone（无需登录）
+GET http://localhost:8080/api/product/search?name=iPhone
+
+### 4. 注册一个新用户（只需执行一次，重复执行会提示用户名已存在）
+POST http://localhost:8080/api/user/register
+Content-Type: application/json
+
+{
+  "username": "demo001",
+  "password": "123456"
+}
+
+### 5. 登录，并把 token 自动存进变量 {{token}}
+POST http://localhost:8080/api/user/login
+Content-Type: application/json
+
+{
+  "username": "demo001",
+  "password": "123456"
+}
+
+> {%
+    client.global.set("token", response.body.data.token);
+    client.log("token = " + response.body.data.token);
+%}
+
+### 6. 不带 token 访问秒杀接口 —— 应该返回 401
+POST http://localhost:8080/api/seckill/1
+
+### 7. 库存预热（需要 token）
+POST http://localhost:8080/api/seckill/preload/1
+Authorization: Bearer {{token}}
+
+### 8. 执行秒杀（需要 token）—— 注意响应时间
+POST http://localhost:8080/api/seckill/1
+Authorization: Bearer {{token}}
+
+### 9. 查询秒杀结果（需要 token）
+GET http://localhost:8080/api/seckill/result/1
+Authorization: Bearer {{token}}
+
+### 10. 再次秒杀 —— 应该返回 502 请勿重复下单
+POST http://localhost:8080/api/seckill/1
+Authorization: Bearer {{token}}
+
+### 11. 查询剩余库存（需要 token）
+GET http://localhost:8080/api/seckill/stock/1
+Authorization: Bearer {{token}}
+
+### 12. 查询当前登录用户（需要 token）—— 注意响应里没有密码
+GET http://localhost:8080/api/user/me
+Authorization: Bearer {{token}}
