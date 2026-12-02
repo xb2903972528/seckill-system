@@ -85,3 +85,6 @@ INSERT INTO t_product (name, price, stock, status) VALUES
 ('小米 15', 3999.00, 200, 1),
 ('AirPods Pro', 1899.00, 300, 1),
 ('iPad Air', 4799.00, 80, 1);
+
+INSERT INTO t_seckill_product (product_id, seckill_price, stock, start_time, end_time) VALUES
+(1, 4999.00, 10, '2026-12-01 00:00:00', '2027-12-31 23:59:59');
