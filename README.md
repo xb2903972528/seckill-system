@@ -146,12 +146,17 @@
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
+| POST | `/api/user/register` | 注册（BCrypt 加密存储密码） |
 | POST | `/api/user/login` | 登录，返回 JWT |
-| GET | `/api/product/list` | 商品列表（分页） |
-| GET | `/api/seckill/list` | 秒杀活动列表 |
-| POST | `/api/seckill/{seckillId}` | **执行秒杀**（核心接口） |
-| GET | `/api/order/{orderNo}` | 查询订单状态 |
-| POST | `/api/admin/seckill` | 后台创建秒杀活动 |
+| GET | `/api/user/me` | 当前登录用户（需 token） |
+| GET | `/api/product/list` | 商品列表 |
+| GET | `/api/product/page` | 商品分页 |
+| GET | `/api/product/search` | 商品多条件查询 |
+| POST | `/api/seckill/preload/{id}` | **库存预热**（需 token） |
+| GET | `/api/seckill/stock/{id}` | 查询剩余库存（需 token） |
+| POST | `/api/seckill/{id}` | **执行秒杀**（需 token，userId 从 JWT 解析） |
+
+**鉴权方式**：请求头 `Authorization: Bearer <token>`。未带 token 或 token 非法统一返回 `{"code":401,...}`。
 
 统一返回结构：
 
@@ -245,7 +250,7 @@ mvn spring-boot:run
 - [x] 统一返回结构 + 全局异常处理
 - [x] 商品列表 / 分页 / 多条件查询（MyBatis-Plus）
 - [ ] Redis / RabbitMQ 环境
-- [ ] 用户登录 + JWT 鉴权
+- [x] 用户登录 + JWT 鉴权
 - [ ] 秒杀活动列表
 - [x] **Redis 库存预热 + Lua 原子扣减**
 - [ ] **RabbitMQ 异步下单 + 消费幂等**

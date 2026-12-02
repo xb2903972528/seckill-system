@@ -27,6 +27,12 @@ spring:
   jackson:
     time-zone: Asia/Shanghai
 
+# JWT 配置
+jwt:
+  # HS256 要求密钥至少 32 字节，生产环境务必换成随机串并放到环境变量里
+  secret: seckill-system-jwt-secret-key-change-in-production-2026
+  expire-minutes: 120
+
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
